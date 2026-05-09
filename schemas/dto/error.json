@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contracts.langboss.dev/schemas/dto/error.json",
   "title": "Error",
-  "description": "Standard public API error response returned by the Gateway.",
+  "description": "Standard public API error response returned by the Gateway. trace_id is an opaque distributed tracing correlation identifier propagated across services.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -38,6 +38,7 @@
     },
     "trace_id": {
       "type": "string",
+      "description": "Opaque distributed tracing correlation identifier propagated across services. This value is not constrained to UUID or ULID format.",
       "minLength": 1
     }
   }

@@ -28,6 +28,12 @@ Breaking API changes:
 - Changing status code semantics
 - Changing authentication requirements in a way that breaks existing clients
 
+## Future Submission Idempotency
+
+Future versions may support an `Idempotency-Key` header for `POST /api/v1/submissions` to prevent duplicate submissions caused by client retries.
+
+This is a future architecture consideration only. It is not part of the MVP API contract.
+
 ## Events
 
 Events include a required `schema_version` field.

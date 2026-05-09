@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contracts.langboss.dev/schemas/dto/submission-status-response.json",
   "title": "SubmissionStatusResponse",
-  "description": "Public response for polling submission status. It never includes submitted source code or raw user identifiers.",
+  "description": "Public response for polling submission status. Submission Service owns this read model for Gateway polling. Compute-plane services are not called by the Gateway for this endpoint. Submitted source code is omitted. Raw user identifiers are omitted.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -21,7 +21,6 @@
         "updated_at": "2026-05-09T12:45:10Z"
       },
       "execution_result": {
-        "submission_id": "2e4b7c7e-8f4d-4df2-8f3b-8dd8f9f1c3de",
         "stdout": "ALL_TEST_CASES_COMPLETED\n",
         "stderr": "",
         "exit_code": 0,
@@ -29,7 +28,6 @@
         "memory_used_mb": 64
       },
       "evaluation_result": {
-        "submission_id": "2e4b7c7e-8f4d-4df2-8f3b-8dd8f9f1c3de",
         "passed": true,
         "score": 100,
         "tests_passed": 5,
@@ -80,7 +78,7 @@
     "execution_result": {
       "anyOf": [
         {
-          "$ref": "../domain/execution-result.json"
+          "$ref": "execution-result-public.json"
         },
         {
           "type": "null"
@@ -90,7 +88,7 @@
     "evaluation_result": {
       "anyOf": [
         {
-          "$ref": "../domain/evaluation-result.json"
+          "$ref": "evaluation-result-public.json"
         },
         {
           "type": "null"

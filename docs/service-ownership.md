@@ -20,7 +20,7 @@ Repository is not the same as microservice. Services are separated by scaling, s
 | --- | --- | --- | --- |
 | Identity | Keycloak | External | LangBoss never owns passwords. Services consume JWT claims. |
 | Challenge | Challenge Service | `langboss-platform-api` | Owns metadata, starter code, XP rewards, and validator type. |
-| Submission | Submission Service | `langboss-platform-api` | Owns accepted submissions, lifecycle state, and user visibility checks. |
+| Submission | Submission Service | `langboss-platform-api` | Owns accepted submissions, lifecycle state, user visibility checks, and the public submission polling read model. |
 | ExecutionResult | Execution Service | `langboss-execution-platform` | Owns sandbox execution output, resource usage, and exit status. |
 | EvaluationResult | Evaluation Service | `langboss-execution-platform` | Owns deterministic scoring outcome for a submission. |
 | LeaderboardEntry | Leaderboard Service | `langboss-platform-api` | Owns XP aggregation and leaderboard reads. |
@@ -38,6 +38,8 @@ Repository is not the same as microservice. Services are separated by scaling, s
 
 The Gateway orchestrates calls. It does not own challenge, submission, execution, evaluation, or leaderboard state.
 
+For `GET /api/v1/submissions/{submission_id}`, the Gateway routes only to the Submission Service. It does not query the Execution Service or Evaluation Service directly.
+
 ### Challenge Service
 
 - Challenge metadata
@@ -50,7 +52,9 @@ The Gateway orchestrates calls. It does not own challenge, submission, execution
 - Accept code submissions
 - Persist submission state
 - Publish `SubmissionCreated`
-- Expose submission status
+- Maintain the public submission polling read model
+- Store execution and evaluation snapshots received through events
+- Expose submission status to the Gateway
 
 ### Execution Service
 
@@ -60,6 +64,8 @@ The Gateway orchestrates calls. It does not own challenge, submission, execution
 - Enforce CPU, memory, network, filesystem, and timeout limits
 - Capture stdout and stderr
 - Publish `ExecutionCompleted` or `ExecutionFailed`
+
+The Execution Service is compute-plane infrastructure. Public API reads must not depend on the Gateway calling execution internals.
 
 ### Evaluation Service
 
@@ -73,6 +79,25 @@ The Gateway orchestrates calls. It does not own challenge, submission, execution
 - Consume `EvaluationCompleted`
 - Aggregate XP
 - Serve leaderboard reads
+
+## Submission Polling Read Model
+
+The public polling response is owned by the Submission Service:
+
+```text
+Gateway -> Submission Service -> Submission polling read model
+```
+
+The read model contains:
+
+- Submission metadata owned by Submission Service
+- Latest execution snapshot projected from execution events
+- Latest evaluation snapshot projected from evaluation events
+
+Canonical ownership stays with the producing services.
+Execution Service produces execution events.
+Evaluation Service produces evaluation events.
+Submission Service maintains a public read projection so the Gateway stays decoupled from compute-plane internals.
 
 ## Sandbox Security Contract
 
