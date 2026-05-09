@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.langboss.dev/schemas/dto/evaluation-result-public.json",
+  "title": "EvaluationResultPublic",
+  "description": "Public evaluation snapshot embedded in the Submission Service polling read model. The submission identifier is omitted because the endpoint is already scoped by submission_id.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "passed",
+    "score",
+    "tests_passed",
+    "tests_total",
+    "xp_awarded"
+  ],
+  "examples": [
+    {
+      "passed": true,
+      "score": 100,
+      "tests_passed": 5,
+      "tests_total": 5,
+      "xp_awarded": 100
+    }
+  ],
+  "properties": {
+    "passed": {
+      "type": "boolean"
+    },
+    "score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "tests_passed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tests_total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "xp_awarded": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

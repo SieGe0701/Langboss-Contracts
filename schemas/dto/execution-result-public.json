@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.langboss.dev/schemas/dto/execution-result-public.json",
+  "title": "ExecutionResultPublic",
+  "description": "Public execution snapshot embedded in the Submission Service polling read model. The submission identifier is omitted because the endpoint is already scoped by submission_id.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "stdout",
+    "stderr",
+    "exit_code",
+    "execution_time_ms",
+    "memory_used_mb"
+  ],
+  "examples": [
+    {
+      "stdout": "ALL_TEST_CASES_COMPLETED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "execution_time_ms": 438,
+      "memory_used_mb": 64
+    }
+  ],
+  "properties": {
+    "stdout": {
+      "type": "string"
+    },
+    "stderr": {
+      "type": "string"
+    },
+    "exit_code": {
+      "type": "integer"
+    },
+    "execution_time_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "memory_used_mb": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}
