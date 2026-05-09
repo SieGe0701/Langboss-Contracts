@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.langboss.dev/schemas/dto/challenge-detail.json",
+  "title": "ChallengeDetail",
+  "description": "Public challenge detail returned by the Gateway.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "challenge_id",
+    "title",
+    "description",
+    "difficulty",
+    "language",
+    "starter_code",
+    "xp_reward"
+  ],
+  "examples": [
+    {
+      "challenge_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "title": "Build a Tool-Using Agent",
+      "description": "Implement a simple Python agent that chooses the correct tool for a deterministic task.",
+      "difficulty": "easy",
+      "language": "python",
+      "starter_code": "def solve(input_data):\n    pass\n",
+      "xp_reward": 100
+    }
+  ],
+  "properties": {
+    "challenge_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": ["easy", "medium", "hard"]
+    },
+    "language": {
+      "type": "string",
+      "enum": ["python"]
+    },
+    "starter_code": {
+      "type": "string"
+    },
+    "xp_reward": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

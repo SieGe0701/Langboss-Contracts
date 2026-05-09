@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.langboss.dev/schemas/domain/evaluation-result.json",
+  "title": "EvaluationResult",
+  "description": "Canonical deterministic evaluation result produced by the Evaluation Service.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "submission_id",
+    "passed",
+    "score",
+    "tests_passed",
+    "tests_total",
+    "xp_awarded"
+  ],
+  "examples": [
+    {
+      "submission_id": "2e4b7c7e-8f4d-4df2-8f3b-8dd8f9f1c3de",
+      "passed": true,
+      "score": 100,
+      "tests_passed": 5,
+      "tests_total": 5,
+      "xp_awarded": 100
+    }
+  ],
+  "properties": {
+    "submission_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "tests_passed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tests_total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "xp_awarded": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

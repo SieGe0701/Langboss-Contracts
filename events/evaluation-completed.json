@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.langboss.dev/events/evaluation-completed.json",
+  "title": "EvaluationCompleted",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "schema_version",
+    "timestamp",
+    "submission_id",
+    "passed",
+    "score",
+    "xp_awarded"
+  ],
+  "examples": [
+    {
+      "event_id": "1e28bcac-8c89-4ec6-88eb-947b52c1efbc",
+      "schema_version": "1.0.0",
+      "timestamp": "2026-05-09T12:45:10Z",
+      "submission_id": "2e4b7c7e-8f4d-4df2-8f3b-8dd8f9f1c3de",
+      "passed": true,
+      "score": 100,
+      "xp_awarded": 100
+    }
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "submission_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "xp_awarded": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

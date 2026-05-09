@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.langboss.dev/schemas/dto/submission-status-response.json",
+  "title": "SubmissionStatusResponse",
+  "description": "Public response for polling submission status. It never includes submitted source code or raw user identifiers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "submission",
+    "execution_result",
+    "evaluation_result"
+  ],
+  "examples": [
+    {
+      "submission": {
+        "submission_id": "2e4b7c7e-8f4d-4df2-8f3b-8dd8f9f1c3de",
+        "challenge_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "language": "python",
+        "status": "COMPLETED",
+        "created_at": "2026-05-09T12:45:00Z",
+        "updated_at": "2026-05-09T12:45:10Z"
+      },
+      "execution_result": {
+        "submission_id": "2e4b7c7e-8f4d-4df2-8f3b-8dd8f9f1c3de",
+        "stdout": "ALL_TEST_CASES_COMPLETED\n",
+        "stderr": "",
+        "exit_code": 0,
+        "execution_time_ms": 438,
+        "memory_used_mb": 64
+      },
+      "evaluation_result": {
+        "submission_id": "2e4b7c7e-8f4d-4df2-8f3b-8dd8f9f1c3de",
+        "passed": true,
+        "score": 100,
+        "tests_passed": 5,
+        "tests_total": 5,
+        "xp_awarded": 100
+      }
+    }
+  ],
+  "properties": {
+    "submission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "submission_id",
+        "challenge_id",
+        "language",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "submission_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "challenge_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["python"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "RUNNING", "COMPLETED", "FAILED", "TIMEOUT"]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "execution_result": {
+      "anyOf": [
+        {
+          "$ref": "../domain/execution-result.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evaluation_result": {
+      "anyOf": [
+        {
+          "$ref": "../domain/evaluation-result.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

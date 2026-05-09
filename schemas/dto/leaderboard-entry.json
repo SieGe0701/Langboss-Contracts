@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.langboss.dev/schemas/dto/leaderboard-entry.json",
+  "title": "LeaderboardEntry",
+  "description": "Public leaderboard row. Raw user UUIDs are intentionally not exposed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rank",
+    "display_name",
+    "xp"
+  ],
+  "examples": [
+    {
+      "rank": 1,
+      "display_name": "agent_ace",
+      "xp": 450
+    }
+  ],
+  "properties": {
+    "rank": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "xp": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

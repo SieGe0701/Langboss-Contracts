@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.langboss.dev/schemas/dto/create-submission-request.json",
+  "title": "CreateSubmissionRequest",
+  "description": "Public request body for creating a code submission.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "challenge_id",
+    "language",
+    "code"
+  ],
+  "examples": [
+    {
+      "challenge_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "language": "python",
+      "code": "def solve(input_data):\n    return input_data.strip().upper()\n"
+    }
+  ],
+  "properties": {
+    "challenge_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "language": {
+      "type": "string",
+      "enum": ["python"]
+    },
+    "code": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

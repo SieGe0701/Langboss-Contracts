@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.langboss.dev/events/execution-failed.json",
+  "title": "ExecutionFailed",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "schema_version",
+    "timestamp",
+    "submission_id",
+    "reason"
+  ],
+  "examples": [
+    {
+      "event_id": "5ab1e1f0-5e7a-412c-a1e1-59eb4f3f8f34",
+      "schema_version": "1.0.0",
+      "timestamp": "2026-05-09T12:45:08Z",
+      "submission_id": "2e4b7c7e-8f4d-4df2-8f3b-8dd8f9f1c3de",
+      "reason": "Execution timed out after 5000 ms."
+    }
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "submission_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

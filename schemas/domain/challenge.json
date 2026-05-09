@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.langboss.dev/schemas/domain/challenge.json",
+  "title": "Challenge",
+  "description": "Canonical internal challenge entity owned by the Challenge Service.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "challenge_id",
+    "title",
+    "description",
+    "difficulty",
+    "language",
+    "starter_code",
+    "xp_reward",
+    "validator_type",
+    "status"
+  ],
+  "examples": [
+    {
+      "challenge_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "title": "Build a Tool-Using Agent",
+      "description": "Implement a simple Python agent that chooses the correct tool for a deterministic task.",
+      "difficulty": "easy",
+      "language": "python",
+      "starter_code": "def solve(input_data):\n    pass\n",
+      "xp_reward": 100,
+      "validator_type": "deterministic",
+      "status": "active"
+    }
+  ],
+  "properties": {
+    "challenge_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": ["easy", "medium", "hard"]
+    },
+    "language": {
+      "type": "string",
+      "enum": ["python"]
+    },
+    "starter_code": {
+      "type": "string"
+    },
+    "xp_reward": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "validator_type": {
+      "type": "string",
+      "enum": ["deterministic"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "active", "retired"]
+    }
+  }
+}

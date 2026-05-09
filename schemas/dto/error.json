@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.langboss.dev/schemas/dto/error.json",
+  "title": "Error",
+  "description": "Standard public API error response returned by the Gateway.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "error_code",
+    "message",
+    "trace_id"
+  ],
+  "examples": [
+    {
+      "error_code": "CHALLENGE_NOT_FOUND",
+      "message": "Challenge not found.",
+      "trace_id": "01HX4A6W6B7Q3N8V9S3BN9M8KD"
+    }
+  ],
+  "properties": {
+    "error_code": {
+      "type": "string",
+      "enum": [
+        "AUTH_UNAUTHORIZED",
+        "AUTH_FORBIDDEN",
+        "CHALLENGE_NOT_FOUND",
+        "SUBMISSION_NOT_FOUND",
+        "SUBMISSION_TIMEOUT",
+        "EXECUTION_FAILED",
+        "VALIDATION_FAILED",
+        "INTERNAL_ERROR",
+        "RATE_LIMITED"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1
+    },
+    "trace_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

@@ -1,0 +1,375 @@
+openapi: 3.1.0
+info:
+  title: LangBoss Gateway API
+  version: 1.0.0
+  description: >
+    Public MVP API exposed by the API Gateway/BFF. The gateway validates
+    Keycloak JWTs, hides internal service topology, routes read/write requests,
+    and returns public DTOs rather than internal domain entities.
+servers:
+  - url: http://localhost:8080
+    description: Local development gateway
+security:
+  - bearerAuth: []
+tags:
+  - name: Challenges
+  - name: Submissions
+  - name: Leaderboard
+paths:
+  /api/v1/challenges:
+    get:
+      tags:
+        - Challenges
+      summary: Browse active challenges
+      operationId: listChallenges
+      parameters:
+        - name: difficulty
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [easy, medium, hard]
+        - name: language
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [python]
+      responses:
+        "200":
+          description: Active challenge summaries returned.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChallengeListResponse"
+              examples:
+                default:
+                  value:
+                    items:
+                      - challenge_id: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+                        title: Build a Tool-Using Agent
+                        difficulty: easy
+                        language: python
+                        xp_reward: 100
+                    total: 1
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/challenges/{challenge_id}:
+    get:
+      tags:
+        - Challenges
+      summary: Get challenge details
+      operationId: getChallenge
+      parameters:
+        - $ref: "#/components/parameters/ChallengeId"
+      responses:
+        "200":
+          description: Challenge detail returned.
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/dto/challenge-detail.json"
+              examples:
+                default:
+                  value:
+                    challenge_id: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+                    title: Build a Tool-Using Agent
+                    description: Implement a simple Python agent that chooses the correct tool for a deterministic task.
+                    difficulty: easy
+                    language: python
+                    starter_code: |
+                      def solve(input_data):
+                          pass
+                    xp_reward: 100
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Challenge does not exist or is not available.
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/dto/error.json"
+              examples:
+                notFound:
+                  value:
+                    error_code: CHALLENGE_NOT_FOUND
+                    message: Challenge not found.
+                    trace_id: 01HX4A6W6B7Q3N8V9S3BN9M8KD
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/submissions:
+    post:
+      tags:
+        - Submissions
+      summary: Submit code for asynchronous execution and evaluation
+      operationId: createSubmission
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "../schemas/dto/create-submission-request.json"
+            examples:
+              default:
+                value:
+                  challenge_id: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+                  language: python
+                  code: |
+                    def solve(input_data):
+                        return input_data.strip().upper()
+      responses:
+        "202":
+          description: Submission accepted and queued for execution.
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/dto/create-submission-response.json"
+              examples:
+                accepted:
+                  value:
+                    submission_id: "2e4b7c7e-8f4d-4df2-8f3b-8dd8f9f1c3de"
+                    status: PENDING
+                    created_at: "2026-05-09T12:45:00Z"
+        "400":
+          description: Request body failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/dto/error.json"
+              examples:
+                invalidPayload:
+                  value:
+                    error_code: VALIDATION_FAILED
+                    message: Code is required.
+                    trace_id: 01HX4A6W6B7Q3N8V9S3BN9M8KD
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: Challenge does not exist or is not active.
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/dto/error.json"
+              examples:
+                notFound:
+                  value:
+                    error_code: CHALLENGE_NOT_FOUND
+                    message: Challenge not found.
+                    trace_id: 01HX4A6W6B7Q3N8V9S3BN9M8KD
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/submissions/{submission_id}:
+    get:
+      tags:
+        - Submissions
+      summary: Poll submission status
+      operationId: getSubmission
+      parameters:
+        - $ref: "#/components/parameters/SubmissionId"
+      responses:
+        "200":
+          description: Submission status returned.
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/dto/submission-status-response.json"
+              examples:
+                pending:
+                  value:
+                    submission:
+                      submission_id: "2e4b7c7e-8f4d-4df2-8f3b-8dd8f9f1c3de"
+                      challenge_id: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+                      language: python
+                      status: PENDING
+                      created_at: "2026-05-09T12:45:00Z"
+                      updated_at: "2026-05-09T12:45:00Z"
+                    execution_result: null
+                    evaluation_result: null
+                completed:
+                  value:
+                    submission:
+                      submission_id: "2e4b7c7e-8f4d-4df2-8f3b-8dd8f9f1c3de"
+                      challenge_id: "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+                      language: python
+                      status: COMPLETED
+                      created_at: "2026-05-09T12:45:00Z"
+                      updated_at: "2026-05-09T12:45:10Z"
+                    execution_result:
+                      submission_id: "2e4b7c7e-8f4d-4df2-8f3b-8dd8f9f1c3de"
+                      stdout: |
+                        ALL_TEST_CASES_COMPLETED
+                      stderr: ""
+                      exit_code: 0
+                      execution_time_ms: 438
+                      memory_used_mb: 64
+                    evaluation_result:
+                      submission_id: "2e4b7c7e-8f4d-4df2-8f3b-8dd8f9f1c3de"
+                      passed: true
+                      score: 100
+                      tests_passed: 5
+                      tests_total: 5
+                      xp_awarded: 100
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: Submission does not exist or is not visible to the caller.
+          content:
+            application/json:
+              schema:
+                $ref: "../schemas/dto/error.json"
+              examples:
+                notFound:
+                  value:
+                    error_code: SUBMISSION_NOT_FOUND
+                    message: Submission not found.
+                    trace_id: 01HX4A6W6B7Q3N8V9S3BN9M8KD
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/leaderboard:
+    get:
+      tags:
+        - Leaderboard
+      summary: Fetch XP leaderboard
+      operationId: getLeaderboard
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        "200":
+          description: Leaderboard entries returned in descending XP order.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaderboardResponse"
+              examples:
+                default:
+                  value:
+                    items:
+                      - rank: 1
+                        display_name: agent_ace
+                        xp: 450
+                      - rank: 2
+                        display_name: graph_runner
+                        xp: 300
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/InternalError"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Keycloak-issued access token.
+  parameters:
+    ChallengeId:
+      name: challenge_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    SubmissionId:
+      name: submission_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    Unauthorized:
+      description: Missing, expired, or invalid Keycloak JWT.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/dto/error.json"
+          examples:
+            unauthorized:
+              value:
+                error_code: AUTH_UNAUTHORIZED
+                message: Authentication is required.
+                trace_id: 01HX4A6W6B7Q3N8V9S3BN9M8KD
+    Forbidden:
+      description: Authenticated user is not allowed to access this resource.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/dto/error.json"
+          examples:
+            forbidden:
+              value:
+                error_code: AUTH_FORBIDDEN
+                message: Access denied.
+                trace_id: 01HX4A6W6B7Q3N8V9S3BN9M8KD
+    RateLimited:
+      description: Caller exceeded the configured gateway rate limit.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/dto/error.json"
+          examples:
+            rateLimited:
+              value:
+                error_code: RATE_LIMITED
+                message: Too many requests.
+                trace_id: 01HX4A6W6B7Q3N8V9S3BN9M8KD
+    InternalError:
+      description: Unexpected server error.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/dto/error.json"
+          examples:
+            internal:
+              value:
+                error_code: INTERNAL_ERROR
+                message: Internal server error.
+                trace_id: 01HX4A6W6B7Q3N8V9S3BN9M8KD
+  schemas:
+    ChallengeListResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "../schemas/dto/challenge-summary.json"
+        total:
+          type: integer
+          minimum: 0
+    LeaderboardResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "../schemas/dto/leaderboard-entry.json"

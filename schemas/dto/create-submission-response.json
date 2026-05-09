@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.langboss.dev/schemas/dto/create-submission-response.json",
+  "title": "CreateSubmissionResponse",
+  "description": "Public response returned after the Gateway accepts a submission.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "submission_id",
+    "status",
+    "created_at"
+  ],
+  "examples": [
+    {
+      "submission_id": "2e4b7c7e-8f4d-4df2-8f3b-8dd8f9f1c3de",
+      "status": "PENDING",
+      "created_at": "2026-05-09T12:45:00Z"
+    }
+  ],
+  "properties": {
+    "submission_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["PENDING", "RUNNING", "COMPLETED", "FAILED", "TIMEOUT"]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
